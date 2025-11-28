@@ -3,7 +3,7 @@ import { useAdminStore } from '../../stores/adminStore';
 import { usePermissions } from '../../hooks/usePermissions';
 import { SystemHealthBanner } from './SystemHealthBanner';
 import { MetricsCard } from './MetricsCard';
-import { MockMetricsService } from '../../services/mockMetrics';
+import { createMockMetricsService } from '../../services/mockMetrics';
 import { LogOut, Plus, Edit, Trash2, Eye } from 'lucide-react';
 
 export const AdminDashboard = () => {
@@ -11,7 +11,7 @@ export const AdminDashboard = () => {
   const permissions = usePermissions();
 
   useEffect(() => {
-    const metricsService = new MockMetricsService();
+    const metricsService = createMockMetricsService();
     metricsService.startPolling();
 
     const unsubscribe = metricsService.onUpdate((newMetrics) => {

@@ -1,50 +1,28 @@
-export class MockWebSocket {
-  constructor(nodeIds) {
-    this.callbacks = new Set();
-    this.intervalId = null;
-    this.nodeIds = nodeIds;
-  }
+const STATUSES = ['running', 'completed', 'failed'];
+const MESSAGES = [
+  'Processing validation step',
+  'Executing node successfully',
+  'Validation failed: timeout exceeded',
+  'Completed with warnings',
+  'Node executed in 234ms',
+];
 
-  connect() {
-    console.log('[WebSocket] Connected');
-    this.startSimulation();
-  }
+export const createMockWebSocket = (nodeIds) => {
+  // State stored in closure
+  const callbacks = new Set();
+  let intervalId = null;
 
-  disconnect() {
-    console.log('[WebSocket] Disconnected');
-    if (this.intervalId) {
-      clearInterval(this.intervalId);
-      this.intervalId = null;
-    }
-  }
-
-  onMessage(callback) {
-    this.callbacks.add(callback);
-    return () => {
-      this.callbacks.delete(callback);
-    };
-  }
-
-  startSimulation() {
-    const statuses = ['running', 'completed', 'failed'];
-    const messages = [
-      'Processing validation step',
-      'Executing node successfully',
-      'Validation failed: timeout exceeded',
-      'Completed with warnings',
-      'Node executed in 234ms',
-    ];
-
+  const startSimulation = () => {
     let currentIndex = 0;
 
-    this.intervalId = setInterval(() => {
-      const nodeId = this.nodeIds[currentIndex % this.nodeIds.length];
-      const status = statuses[Math.floor(Math.random() * statuses.length)];
-      const logMessage = messages[Math.floor(Math.random() * messages.length)];
+    intervalId = setInterval(() => {
+      const nodeId = nodeIds[currentIndex % nodeIds.length];
+      const status = STATUSES[Math.floor(Math.random() * STATUSES.length)];
+      const logMessage = MESSAGES[Math.floor(Math.random() * MESSAGES.length)];
 
       const latencyStart = performance.now();
 
-      this.callbacks.forEach((callback) => {
+      callbacks.forEach((callback) => {
         callback({ nodeId, status, logMessage });
       });
 
@@ -53,5 +31,35 @@ export class MockWebSocket {
 
       currentIndex++;
     }, 2000);
-  }
-}
+  };
+
+  const connect = () => {
+    console.log('[WebSocket] Connected');
+    startSimulation();
+  };
+
+  const disconnect = () => {
+    console.log('[WebSocket] Disconnected');
+    if (intervalId) {
+      clearInterval(intervalId);
+      intervalId = null;
+    }
+  };
+
+  const onMessage = (callback) => {
+    callbacks.add(callback);
+    return () => {
+      callbacks.delete(callback);
+    };
+  };
+
+  // Return object with methods (same API as the class)
+  return {
+    connect,
+    disconnect,
+    onMessage,
+  };
+};
+
+// Keep the old class name as an alias for backward compatibility
+export const MockWebSocket = createMockWebSocket;

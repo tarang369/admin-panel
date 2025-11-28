@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useWorkflowStore } from '../../stores/workflowStore';
 import { WorkflowNode as WorkflowNodeComponent } from './WorkflowNode';
 import { NodeDetailPanel } from './NodeDetailPanel';
-import { MockWebSocket } from '../../services/mockWebSocket';
+import { createMockWebSocket } from '../../services/mockWebSocket';
 
 const MOCK_NODES = [
   {
@@ -65,7 +65,7 @@ export const WorkflowCanvas = () => {
   useEffect(() => {
     initializeNodes(MOCK_NODES);
 
-    const ws = new MockWebSocket(MOCK_NODES.map(n => n.id));
+    const ws = createMockWebSocket(MOCK_NODES.map(n => n.id));
     ws.connect();
 
     const unsubscribe = ws.onMessage((data) => {
